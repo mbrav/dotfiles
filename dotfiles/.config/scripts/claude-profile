@@ -25,9 +25,17 @@ dir="${root}/${profile}"
 # These outrank CLAUDE_CODE_OAUTH_TOKEN, so they would defeat the profile.
 unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN
 # A stored /login (.credentials.json) wins: unlike the token it exposes /usage.
-# The token is only a fallback for profiles that have not logged in.
+# The token is only a fallback for profiles that have not logged in. A file whose
+# tokens are empty (Claude Code leaves that stub after a failed refresh or a
+# logout) is not a login: counting it hid the token and gave "Login expired".
 tok_var="CLAUDE_CODE_OAUTH_TOKEN_${profile^^}"
-if [[ ! -s "${dir}/.credentials.json" && -n "${!tok_var:-}" ]]; then
+has_login=0
+if [[ -s "${dir}/.credentials.json" ]] &&
+  jq -e '.claudeAiOauth | (.accessToken // "") != "" or (.refreshToken // "") != ""' \
+    "${dir}/.credentials.json" >/dev/null 2>&1; then
+  has_login=1
+fi
+if [[ "${has_login}" -eq 0 && -n "${!tok_var:-}" ]]; then
   export CLAUDE_CODE_OAUTH_TOKEN="${!tok_var}"
 fi
 

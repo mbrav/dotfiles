@@ -1,4 +1,5 @@
 # AI stuff
 graphify-out/
-.claude/
 .agents/
+
+**/.claude/settings.local.json

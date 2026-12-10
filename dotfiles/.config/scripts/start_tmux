@@ -17,6 +17,11 @@
 #   6. Attaches to existing session or creates a new one.
 
 start_tmux() {
+  # Skip inside the Hermes desktop terminal
+  if [[ "${HERMES_DESKTOP_TERMINAL:-}" == 1 ]]; then
+    return
+  fi
+
   if ! command -v tmux &>/dev/null; then
     # Check if tmux is installed
     # if not, exit function

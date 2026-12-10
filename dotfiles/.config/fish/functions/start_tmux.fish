@@ -15,6 +15,11 @@
 #   5. Sets a random animal icon for the session name, or uses folder name if in IDE.
 #   6. Attaches to existing "main" session or creates a new one.
 function start_tmux -d "Start tmux session with custom icon"
+    # Skip inside the Hermes desktop terminal
+    if test "$HERMES_DESKTOP_TERMINAL" = 1
+        return
+    end
+
     # Check if tmux is installed and shell is interactive
     if not type -q tmux; or not status --is-interactive
         #echo "🛑 Tmux not installed or shell not interactive, not starting tmux session"

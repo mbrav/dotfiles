@@ -10,6 +10,11 @@
 #
 
 start_herdr() {
+    # Skip inside the Hermes desktop terminal
+    if [[ "${HERMES_DESKTOP_TERMINAL:-}" == 1 ]]; then
+        return
+    fi
+
     # Check if herdr is installed and shell is interactive
     if ! command -v herdr >/dev/null 2>&1; then
         return

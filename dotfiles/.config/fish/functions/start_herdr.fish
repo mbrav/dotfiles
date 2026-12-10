@@ -14,6 +14,11 @@
 #   4. Skips if already inside herdr (HERDR_SESSION set).
 #   5. Launches or attaches to herdr session for current project.
 function start_herdr -d "Start herdr session for project"
+    # Skip inside the Hermes desktop terminal
+    if test "$HERMES_DESKTOP_TERMINAL" = 1
+        return
+    end
+
     # Check if herdr is installed and shell is interactive
     if not command -q herdr; or not status is-interactive
         return

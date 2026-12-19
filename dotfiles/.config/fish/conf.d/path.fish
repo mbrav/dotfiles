@@ -23,6 +23,7 @@ set -gx PATH $seen
 # them to the tail, where a plain fish_add_path would see them and no-op).
 # Missing directories are skipped, so this list is portable to the Alpine image.
 fish_add_path --path --move \
+    ~/.config/scripts/shims \
     ~/.venv/bin \
     ~/.local/bin \
     ~/.cargo/bin \

@@ -118,6 +118,8 @@ fi
 
 # Load exceutable scripts and add to PATH
 [[ -d "$HOME/.config/scripts" ]] && PATH="$PATH:$HOME/.config/scripts"
+# shims win over the real binaries (bare `claude` runs profile one)
+[[ -d "$HOME/.config/scripts/shims" ]] && PATH="$HOME/.config/scripts/shims:$PATH"
 
 # Kubectl aliases based on shell
 # Based on https://github.com/ahmetb/kubectl-aliases

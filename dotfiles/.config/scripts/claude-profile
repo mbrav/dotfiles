@@ -2,9 +2,26 @@
 # Run Claude Code under a named profile. Invoked through a symlink named
 # claude-<profile> (claude-one, claude-two); the profile is the symlink's name.
 #   CLAUDE_CODE_OAUTH_TOKEN_<PROFILE> (from ~/.profile) -> CLAUDE_CODE_OAUTH_TOKEN
+#
+# Also installed as shims/claude, which sits first on PATH so that a bare
+# `claude` (bash, herdr resume, scripts, subprocesses) is profile one instead of
+# the raw binary and its empty ~/.claude login ("Login expired"). The shim leaves
+# a profile that is already chosen (CLAUDE_CONFIG_DIR set) alone, so claude-two
+# and nested `claude` calls keep theirs.
 set -euo pipefail
 
+# The real binary, never this shim: PATH lookup would find the shim again.
+real_claude="${CLAUDE_BIN:-${HOME}/.local/bin/claude}"
+[[ -x "${real_claude}" ]] || {
+  echo "claude-profile: real claude binary not found at ${real_claude} (set CLAUDE_BIN)" >&2
+  exit 1
+}
+
 profile="$(basename "$0")"
+if [[ "${profile}" == claude ]]; then
+  [[ -n "${CLAUDE_CONFIG_DIR:-}" ]] && exec "${real_claude}" "$@"
+  profile=one
+fi
 profile="${profile#claude-}"
 
 case "${profile}" in
@@ -40,4 +57,4 @@ if [[ "${has_login}" -eq 0 && -n "${!tok_var:-}" ]]; then
 fi
 
 export CLAUDE_CONFIG_DIR="${dir}"
-exec claude "$@"
+exec "${real_claude}" "$@"

@@ -64,10 +64,13 @@ fi
 
 # Set color prompt
 if [ "$color_prompt" = yes ]; then
+  # user@host is green, red when running as root
+  if [ "$(id -u)" -eq 0 ]; then user_color=31; else user_color=32; fi
   # Load starship prompt if starship is installed:
   command -v starship >/dev/null &&
     eval "$(starship init bash)" ||
-    PS1='\[\033[90m\]\D{%Y-%m-%d %H:%M:%S} \[\033[32m\]\u@\H \[\033[34m\]\w\[\033[33m\]$(b=$(git branch --show-current 2>/dev/null); [ -n "$b" ] && printf " [%s]" "$b")\[\033[00m\]\$ '
+    PS1='\[\033[90m\]\D{%Y-%m-%d %H:%M:%S} \[\033['"$user_color"'m\]\u@\H \[\033[34m\]\w\[\033[33m\]$(b=$(git branch --show-current 2>/dev/null); [ -n "$b" ] && printf " [%s]" "$b")\[\033[00m\]\$ '
+  unset user_color
 else
   PS1='${debian_chroot:+($debian_chroot)}\u@\H:\w\$ '
 fi
